@@ -77,10 +77,10 @@ int main(void) {
             }
         }
         if (pressed & PSP_CTRL_SQUARE)   sim_basic_slash(&sim);
-    int menu_open = 0;
-    int menu_char = 0; /* 0 = Claude, 1 = Rena */
-    int menu_sel = 0;  /* 0: Skill, 1: Inventory, 2: Tactic, 3: Cancel */
-    int lead_idx = 0;
+    static int menu_open = 0;
+    static int menu_char = 0; /* 0 = Claude, 1 = Rena */
+    static int menu_sel = 0;  /* 0: Skill, 1: Inventory, 2: Tactic, 3: Cancel */
+    static int lead_idx = 0;
     int pending_skill = 0; (void)pending_skill;
     int pending_potion = 0; (void)pending_potion;
 
@@ -107,7 +107,7 @@ int main(void) {
                     lead_idx = menu_char;
                     sim_swap_member(&sim, 2, 3);
                     snprintf(action_msg, sizeof(action_msg), "TACTIC LEAD: %s",
-                             lead_idx == 0 ? "Claude" : "Rena");
+                             lead_idx == 0 ? "[Claude]" : " Claude", lead_idx == 1 ? "[Rena]" : " Rena", lead_idx == 0 ? "Claude" : "Rena", menu_open ? "PAUSED" : "LIVE");
                     action_msg_timer = 1.8f;
                     menu_open = 0;
                 } else {
@@ -119,8 +119,14 @@ int main(void) {
             }
         }
         if (menu_open) {
-            if (pressed & PSP_CTRL_LTRIGGER) menu_char = (menu_char + 1) % 2;
-            if (pressed & PSP_CTRL_RTRIGGER) menu_char = (menu_char + 1) % 2;
+            if (pressed & (PSP_CTRL_LTRIGGER | PSP_CTRL_RTRIGGER)) {
+                menu_char = (menu_char + 1) % 2;
+                lead_idx = menu_char;
+                snprintf(action_msg, sizeof(action_msg), "SELECT: %s",
+                         menu_char == 0 ? "Claude" : "Rena");
+                action_msg_timer = 2.0f;
+            }
+            
             if (pressed & (PSP_CTRL_UP | PSP_CTRL_LEFT))  menu_sel = (menu_sel + 3) % 4;
             if (pressed & (PSP_CTRL_DOWN | PSP_CTRL_RIGHT)) menu_sel = (menu_sel + 1) % 4;
         } else {
@@ -217,8 +223,8 @@ int main(void) {
             sim.locked_enemy_id >= 0 ? sim.enemies[sim.locked_enemy_id].max_hp : 0);
         pspDebugScreenPrintf("\n[SELECT] Pause  [/\\] Lock/Next  [[]] Attack\n");
         pspDebugScreenPrintf("[X] Dodge  [O] Menu  [L/R] Char(in menu)\n");
-        pspDebugScreenPrintf("Party: [Claude] [Rena] | Lead: %s\n",
-                             lead_idx == 0 ? "Claude" : "Rena");
+        pspDebugScreenPrintf("Party: %s %s | Lead: %s | %s\n",
+                             lead_idx == 0 ? "[Claude]" : " Claude", lead_idx == 1 ? "[Rena]" : " Rena", lead_idx == 0 ? "Claude" : "Rena", menu_open ? "PAUSED" : "LIVE");
         if (menu_open) {
             const char *opts[4] = {"Skill", "Inventory", "Tactic", "Cancel"};
             pspDebugScreenPrintf(">> MENU [%s] : %s  (L/R=Char, D-Pad=Pilih, O=OK)<<\n",
