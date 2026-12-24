@@ -28,6 +28,8 @@ int main(void) {
     u32 prev = 0;
     int wave_num = 1;
     int wave_cleared = 0;
+    float dodge_timer = 0.0f;
+    float dodge_cd = 0.0f;
 
     int thid = sceKernelCreateThread("cb", callback_thread, 0x11, 0xFA0, 0, 0);
     if (thid >= 0) sceKernelStartThread(thid, 0, 0);
@@ -59,12 +61,25 @@ int main(void) {
             }
         }
         if (pressed & PSP_CTRL_SQUARE)   sim_basic_slash(&sim);
-        if (pressed & PSP_CTRL_CROSS)    { /* dodge: tambahkan timer/i-frame di sini */ }
+        if (pressed & PSP_CTRL_CROSS) {
+            if (dodge_cd <= 0.0f) {
+                dodge_timer = 0.45f;
+                dodge_cd = 0.90f;
+            }
+        }
         if (pressed & PSP_CTRL_CIRCLE)   sim_cast_locked_element(&sim, ELEM_FIRE, 15);
         if (pressed & PSP_CTRL_LTRIGGER) sim_use_item(&sim, 0, 2);
         if (pressed & PSP_CTRL_RTRIGGER) sim_swap_member(&sim, 2, 3);
 
         sim_tick_realtime(&sim, 1.0f / 60.0f);
+        if (dodge_timer > 0.0f) {
+            dodge_timer -= 1.0f / 60.0f;
+            if (dodge_timer < 0.0f) dodge_timer = 0.0f;
+        }
+        if (dodge_cd > 0.0f) {
+            dodge_cd -= 1.0f / 60.0f;
+            if (dodge_cd < 0.0f) dodge_cd = 0.0f;
+        }
 
         int alive_enemies = 0;
         for (int i = 0; i < ENEMY_MAX; i++) {
@@ -127,6 +142,11 @@ int main(void) {
             sim.locked_enemy_id >= 0 ? sim.enemies[sim.locked_enemy_id].max_hp : 0);
         pspDebugScreenPrintf("\n[SELECT] Pause  [/\\] Lock/Next  [[]] Attack\n");
         pspDebugScreenPrintf("[X] Dodge  [O] Skill  [L] Potion  [R] Swap\n");
+        if (dodge_timer > 0.0f) {
+            pspDebugScreenPrintf("Status: DODGE! (i-frame)\n");
+        } else if (dodge_cd > 0.0f) {
+            pspDebugScreenPrintf("Dodge CD: %.1fs\n", dodge_cd);
+        }
         if (wave_cleared) {
             pspDebugScreenPrintf("\n>>> WAVE CLEAR! Tekan [START] Next Wave <<<\n");
         }
