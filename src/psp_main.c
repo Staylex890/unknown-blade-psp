@@ -92,37 +92,30 @@ int main(void) {
         }
         if (pressed & PSP_CTRL_CIRCLE) {
             if (!menu_open) {
-
-            if (pending_skill) {
-                pending_skill = 0;
-                sim_cast_locked_element(&sim, ELEM_FIRE, 15);
-                snprintf(action_msg, sizeof(action_msg), "SKILL FIRE (%s)!",
-                         menu_char == 0 ? "Claude" : "Rena");
-                action_msg_timer = 1.8f;
-            }
-            if (pending_potion) {
-                pending_potion = 0;
-                sim_use_item(&sim, menu_char, 2);
-                snprintf(action_msg, sizeof(action_msg), "POTION (%s)!",
-                         menu_char == 0 ? "Claude" : "Rena");
-                action_msg_timer = 1.8f;
-            }                menu_open = 1;
+                menu_open = 1;
                 menu_sel = 0;
                 snprintf(action_msg, sizeof(action_msg), "PAUSE MENU");
                 action_msg_timer = 1.5f;
             } else {
                 if (menu_sel == 0) {
                     pending_skill = 1;
+                    menu_open = 0;
                 } else if (menu_sel == 1) {
                     pending_potion = 1;
+                    menu_open = 0;
                 } else if (menu_sel == 2) {
                     lead_idx = menu_char;
                     sim_swap_member(&sim, 2, 3);
                     snprintf(action_msg, sizeof(action_msg), "TACTIC LEAD: %s",
                              lead_idx == 0 ? "Claude" : "Rena");
                     action_msg_timer = 1.8f;
+                    menu_open = 0;
+                } else {
+                    /* Cancel: tutup menu tanpa antrean */
+                    snprintf(action_msg, sizeof(action_msg), "CANCEL");
+                    action_msg_timer = 1.0f;
+                    menu_open = 0;
                 }
-                menu_open = 0;
             }
         }
         if (menu_open) {
