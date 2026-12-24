@@ -4,6 +4,9 @@
 #include <pspdisplay.h>
 #include "battle_sim.h"
 #include "game_meta.h"
+#include "claude_sprite.h"
+#include <pspgu.h>
+#include <string.h>
 #include <stdio.h>
 
 PSP_MODULE_INFO(GAME_TITLE_SHORT, 0, 1, 0);
@@ -35,6 +38,113 @@ static void draw_hp_bar(int hp, int max_hp) {
     pspDebugScreenPrintf("] %d/%d", hp, max_hp);
 }
 
+
+static unsigned int __attribute__((aligned(16))) gu_list[262144];
+
+typedef struct {
+    float u, v;
+    unsigned int color;
+    float x, y, z;
+} SpriteVert;
+
+typedef struct {
+    unsigned int color;
+    float x, y, z;
+} ColorVert;
+
+static void init_gu_2d(void) {
+    sceGuInit();
+    sceGuStart(GU_DIRECT, gu_list);
+    sceGuDrawBuffer(GU_PSM_8888, (void*)0, 512);
+    sceGuDispBuffer(480, 272, (void*)0x88000, 512);
+    sceGuDepthBuffer((void*)0x110000, 512);
+    sceGuOffset(2048 - (480 / 2), 2048 - (272 / 2));
+    sceGuViewport(2048, 2048, 480, 272);
+    sceGuDepthRange(65535, 0);
+    sceGuScissor(0, 0, 480, 272);
+    sceGuEnable(GU_SCISSOR_TEST);
+    sceGuEnable(GU_TEXTURE_2D);
+    sceGuEnable(GU_BLEND);
+    sceGuBlendFunc(GU_ADD, GU_SRC_ALPHA, GU_ONE_MINUS_SRC_ALPHA, 0, 0);
+    sceGuTexMode(GU_PSM_8888, 0, 0, 0);
+    sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGBA);
+    sceGuTexFilter(GU_NEAREST, GU_NEAREST);
+    sceGuFinish();
+    sceGuSync(0, 0);
+            anim_tick++;
+        if (anim_tick >= 8) {
+            anim_tick = 0;
+            claude_frame = (claude_frame + 1) % CLAUDE_FRAME_COUNT;
+        }
+        if (pad.Buttons & PSP_CTRL_LEFT)  { claude_x -= 2.0f; facing_left = 1; }
+        if (pad.Buttons & PSP_CTRL_RIGHT) { claude_x += 2.0f; facing_left = 0; }
+        if (claude_x < 12.0f)  claude_x = 12.0f;
+        if (claude_x > 300.0f) claude_x = 300.0f;
+        if (pad.Buttons & PSP_CTRL_TRIANGLE) { lux_timer = 24; lux_x = claude_x + 76.0f; }
+        if (lux_timer > 0) { lux_x += 7.0f; lux_timer--; }
+        draw_arena_and_claude(claude_frame, claude_x, claude_y, facing_left, lux_timer > 0, lux_x);
+        pspDebugScreenSetXY(0, 0);
+        sceDisplayWaitVblankStart();
+    sceGuDisplay(GU_TRUE);
+}
+
+static void draw_arena_and_claude(int frame_idx, float claude_x, float claude_y, int facing_left, int lux_active, float lux_x) {
+    sceGuStart(GU_DIRECT, gu_list);
+    sceGuClearColor(0xff141218);
+    sceGuClear(GU_COLOR_BUFFER_BIT);
+
+    // Arena ground strip
+    sceGuDisable(GU_TEXTURE_2D);
+    ColorVert* ground = (ColorVert*)sceGuGetMemory(2 * sizeof(ColorVert));
+    ground[0].color = 0xff284232;
+    ground[0].x = 0.0f;   ground[0].y = 196.0f; ground[0].z = 0.0f;
+    ground[1].color = 0xff192b20;
+    ground[1].x = 480.0f; ground[1].y = 272.0f; ground[1].z = 0.0f;
+    sceGuDrawArray(GU_SPRITES, GU_COLOR_8888 | GU_VERTEX_32BITF | GU_TRANSFORM_2D, 2, 0, ground);
+
+    // Enemy placeholder box (right side)
+    ColorVert* enemy = (ColorVert*)sceGuGetMemory(2 * sizeof(ColorVert));
+    enemy[0].color = 0xff7a2e38;
+    enemy[0].x = 340.0f; enemy[0].y = 156.0f; enemy[0].z = 0.0f;
+    enemy[1].color = 0xffb84a56;
+    enemy[1].x = 388.0f; enemy[1].y = 212.0f; enemy[1].z = 0.0f;
+    sceGuDrawArray(GU_SPRITES, GU_COLOR_8888 | GU_VERTEX_32BITF | GU_TRANSFORM_2D, 2, 0, enemy);
+
+    // Lux Crescent projectile
+    if (lux_active) {
+        ColorVert* slash = (ColorVert*)sceGuGetMemory(2 * sizeof(ColorVert));
+        slash[0].color = 0xfff5e68c;
+        slash[0].x = lux_x;         slash[0].y = 154.0f; slash[0].z = 0.0f;
+        slash[1].color = 0xffe0a838;
+        slash[1].x = lux_x + 26.0f; slash[1].y = 204.0f; slash[1].z = 0.0f;
+        sceGuDrawArray(GU_SPRITES, GU_COLOR_8888 | GU_VERTEX_32BITF | GU_TRANSFORM_2D, 2, 0, slash);
+    }
+
+    // Claude 6-frame sprite
+    sceGuEnable(GU_TEXTURE_2D);
+    sceGuTexImage(0, CLAUDE_TEX_W, CLAUDE_TEX_H, CLAUDE_TEX_W, claude_walk_tex);
+    float u0 = (float)(frame_idx * CLAUDE_FRAME_W);
+    float v0 = 0.0f;
+    float u1 = u0 + (float)CLAUDE_FRAME_W;
+    float v1 = (float)CLAUDE_FRAME_H;
+    if (facing_left) {
+        float tmp = u0; u0 = u1; u1 = tmp;
+    }
+
+    SpriteVert* vtx = (SpriteVert*)sceGuGetMemory(2 * sizeof(SpriteVert));
+    vtx[0].u = u0; vtx[0].v = v0; vtx[0].color = 0xffffffff;
+    vtx[0].x = claude_x; vtx[0].y = claude_y; vtx[0].z = 0.0f;
+    vtx[1].u = u1; vtx[1].v = v1; vtx[1].color = 0xffffffff;
+    vtx[1].x = claude_x + (float)(CLAUDE_FRAME_W * 2);
+    vtx[1].y = claude_y + (float)(CLAUDE_FRAME_H * 2);
+    vtx[1].z = 0.0f;
+    sceGuDrawArray(GU_SPRITES, GU_TEXTURE_32BITF | GU_COLOR_8888 | GU_VERTEX_32BITF | GU_TRANSFORM_2D, 2, 0, vtx);
+
+    sceGuFinish();
+    sceGuSync(0, 0);
+    sceGuSwapBuffers();
+}
+
 int main(void) {
     SceCtrlData pad;
     BattleSim sim;
@@ -51,6 +161,14 @@ int main(void) {
     if (thid >= 0) sceKernelStartThread(thid, 0, 0);
 
     pspDebugScreenInit();
+    init_gu_2d();
+    int anim_tick = 0;
+    int claude_frame = 0;
+    float claude_x = 84.0f;
+    float claude_y = 104.0f;
+    int facing_left = 0;
+    int lux_timer = 0;
+    float lux_x = 160.0f;
     sim_init(&sim);
     sim_lock_nearest(&sim);
 
