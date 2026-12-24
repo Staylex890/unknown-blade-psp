@@ -40,11 +40,27 @@ int main(void) {
         prev = pad.Buttons;
 
         if (pressed & PSP_CTRL_SELECT)   sim_toggle_pause(&sim);
-        if (pressed & PSP_CTRL_CROSS)    sim_basic_slash(&sim);
-        if (pressed & PSP_CTRL_TRIANGLE) sim_cast_locked_element(&sim, ELEM_FIRE, 15);
-        if (pressed & PSP_CTRL_SQUARE)   sim_use_item(&sim, 0, 2);
-        if (pressed & PSP_CTRL_CIRCLE)   sim_swap_member(&sim, 2, 3);
-        if (pressed & PSP_CTRL_RTRIGGER) sim_lock_nearest(&sim);
+        if (pressed & PSP_CTRL_TRIANGLE) {
+            int prev_id = sim.locked_enemy_id;
+            int next_id = -1;
+            for (int i = 1; i <= ENEMY_MAX; i++) {
+                int idx = (prev_id >= 0 ? (prev_id + i) : (i - 1)) % ENEMY_MAX;
+                if (sim.enemies[idx].active && sim.enemies[idx].hp > 0) {
+                    next_id = idx;
+                    break;
+                }
+            }
+            if (next_id >= 0) {
+                sim.locked_enemy_id = next_id;
+            } else {
+                sim_lock_nearest(&sim);
+            }
+        }
+        if (pressed & PSP_CTRL_SQUARE)   sim_basic_slash(&sim);
+        if (pressed & PSP_CTRL_CROSS)    { /* dodge: tambahkan timer/i-frame di sini */ }
+        if (pressed & PSP_CTRL_CIRCLE)   sim_cast_locked_element(&sim, ELEM_FIRE, 15);
+        if (pressed & PSP_CTRL_LTRIGGER) sim_use_item(&sim, 0, 2);
+        if (pressed & PSP_CTRL_RTRIGGER) sim_swap_member(&sim, 2, 3);
 
         sim_tick_realtime(&sim, 1.0f / 60.0f);
 
@@ -59,8 +75,8 @@ int main(void) {
             sim.locked_enemy_id >= 0 ? sim.enemies[sim.locked_enemy_id].name : "NONE",
             sim.locked_enemy_id >= 0 ? sim.enemies[sim.locked_enemy_id].hp : 0,
             sim.locked_enemy_id >= 0 ? sim.enemies[sim.locked_enemy_id].max_hp : 0);
-        pspDebugScreenPrintf("\n[SELECT] Pause  [X] Slash  [/\\] Fire Lock\n");
-        pspDebugScreenPrintf("[[]] Potion->Putri  [O] Swap  [R] Lock\n");
+        pspDebugScreenPrintf("\n[SELECT] Pause  [/\\] Lock/Next  [[]] Attack\n");
+        pspDebugScreenPrintf("[X] Dodge  [O] Skill  [L] Potion  [R] Swap\n");
 
         sceDisplayWaitVblankStart();
     }
