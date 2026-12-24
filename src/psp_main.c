@@ -26,6 +26,8 @@ int main(void) {
     SceCtrlData pad;
     BattleSim sim;
     u32 prev = 0;
+    int wave_num = 1;
+    int wave_cleared = 0;
 
     int thid = sceKernelCreateThread("cb", callback_thread, 0x11, 0xFA0, 0, 0);
     if (thid >= 0) sceKernelStartThread(thid, 0, 0);
@@ -64,6 +66,34 @@ int main(void) {
 
         sim_tick_realtime(&sim, 1.0f / 60.0f);
 
+        int alive_enemies = 0;
+        for (int i = 0; i < ENEMY_MAX; i++) {
+            if (sim.enemies[i].active && sim.enemies[i].hp > 0) {
+                alive_enemies++;
+            }
+        }
+        wave_cleared = (alive_enemies == 0) ? 1 : 0;
+        if (wave_cleared) {
+            sim.locked_enemy_id = -1;
+        }
+
+        if (wave_cleared && (pressed & PSP_CTRL_START)) {
+            wave_num++;
+            for (int i = 0; i < ENEMY_MAX; i++) {
+                if (sim.enemies[i].active) {
+                    sim.enemies[i].max_hp = 80 + (wave_num - 1) * 20;
+                    sim.enemies[i].hp = sim.enemies[i].max_hp;
+                    sim.enemies[i].burn_timer = 0.0f;
+                }
+            }
+            if (sim.roster[0].mp < 60) {
+                sim.roster[0].mp += 20;
+                if (sim.roster[0].mp > 60) sim.roster[0].mp = 60;
+            }
+            sim_lock_nearest(&sim);
+            wave_cleared = 0;
+        }
+
         pspDebugScreenSetXY(0, 0);
         pspDebugScreenClear();
         pspDebugScreenPrintf("%s (%s)\n", GAME_TITLE, GAME_VERSION_STR);
@@ -71,12 +101,15 @@ int main(void) {
             sim.mode == BATTLE_TACTICAL_PAUSE ? "PAUSE" : "REALTIME",
             elem_name(sim.blade_elem),
             sim.roster[0].mp);
-        pspDebugScreenPrintf("Target: %s (%d/%d)\n",
+        pspDebugScreenPrintf("Wave: %d | Target: %s (%d/%d)\n", wave_num,
             sim.locked_enemy_id >= 0 ? sim.enemies[sim.locked_enemy_id].name : "NONE",
             sim.locked_enemy_id >= 0 ? sim.enemies[sim.locked_enemy_id].hp : 0,
             sim.locked_enemy_id >= 0 ? sim.enemies[sim.locked_enemy_id].max_hp : 0);
         pspDebugScreenPrintf("\n[SELECT] Pause  [/\\] Lock/Next  [[]] Attack\n");
         pspDebugScreenPrintf("[X] Dodge  [O] Skill  [L] Potion  [R] Swap\n");
+        if (wave_cleared) {
+            pspDebugScreenPrintf("\n>>> WAVE CLEAR! Tekan [START] Next Wave <<<\n");
+        }
 
         sceDisplayWaitVblankStart();
     }
