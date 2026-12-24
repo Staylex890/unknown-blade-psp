@@ -81,8 +81,8 @@ int main(void) {
     static int menu_char = 0; /* 0 = Claude, 1 = Rena */
     static int menu_sel = 0;  /* 0: Skill, 1: Inventory, 2: Tactic, 3: Cancel */
     static int lead_idx = 0;
-    int pending_skill = 0; (void)pending_skill;
-    int pending_potion = 0; (void)pending_potion;
+    static int pending_skill = 0;
+    static int pending_potion = 0;
 
         if (pressed & PSP_CTRL_CROSS) {
             if (dodge_cd <= 0.0f) {
@@ -135,6 +135,27 @@ int main(void) {
         }
 
         sim_tick_realtime(&sim, 1.0f / 60.0f);
+        if (!menu_open && pending_skill) {
+            int cost = (lead_idx == 0) ? 15 : 10;
+            pending_skill = 0;
+            if (sim.roster[0].mp >= cost) {
+                sim.roster[0].mp -= cost;
+                sim_cast_locked_element(&sim, ELEM_FIRE, cost);
+                snprintf(action_msg, sizeof(action_msg), "%s SKILL! (-%d MP)",
+                         lead_idx == 0 ? "Claude" : "Rena", cost);
+            } else {
+                snprintf(action_msg, sizeof(action_msg), "MP KURANG! (%d/%d)",
+                         sim.roster[0].mp, cost);
+            }
+            action_msg_timer = 2.0f;
+        }
+        if (!menu_open && pending_potion) {
+            pending_potion = 0;
+            sim_use_item(&sim, menu_char, 2);
+            snprintf(action_msg, sizeof(action_msg), "POTION (%s)!",
+                     menu_char == 0 ? "Claude" : "Rena");
+            action_msg_timer = 2.0f;
+        }
         if (dodge_timer > 0.0f) {
             dodge_timer -= 1.0f / 60.0f;
             if (dodge_timer < 0.0f) dodge_timer = 0.0f;
