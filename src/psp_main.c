@@ -272,6 +272,25 @@ int main(void) {
             pspDebugScreenPrintf("Action: %s\n", action_msg);
         }
         if (sim.locked_enemy_id >= 0 && sim.locked_enemy_id < ENEMY_MAX && sim.enemies[sim.locked_enemy_id].active) {
+        {
+            int c_hp = sim.roster[0].hp;
+            int c_max = sim.roster[0].max_hp > 0 ? sim.roster[0].max_hp : 100;
+            int r_hp = sim.roster[1].hp;
+            int r_max = sim.roster[1].max_hp > 0 ? sim.roster[1].max_hp : 100;
+            int c_bars = (c_hp * 8) / c_max;
+            int r_bars = (r_hp * 8) / r_max;
+            if (c_bars < 0) c_bars = 0; if (c_bars > 8) c_bars = 8;
+            if (r_bars < 0) r_bars = 0; if (r_bars > 8) r_bars = 8;
+            char c_bar[9], r_bar[9];
+            for (int i = 0; i < 8; i++) {
+                c_bar[i] = (i < c_bars) ? '#' : '-';
+                r_bar[i] = (i < r_bars) ? '#' : '-';
+            }
+            c_bar[8] = '\0';
+            r_bar[8] = '\0';
+            pspDebugScreenPrintf("Claude HP:[%s] %d/%d  Rena HP:[%s] %d/%d\n",
+                                 c_bar, c_hp, c_max, r_bar, r_hp, r_max);
+        }
             pspDebugScreenPrintf("Target HP: ");
             draw_hp_bar(sim.enemies[sim.locked_enemy_id].hp, sim.enemies[sim.locked_enemy_id].max_hp);
             pspDebugScreenPrintf("\n");
