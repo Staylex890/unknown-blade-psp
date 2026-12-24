@@ -22,6 +22,18 @@ static int callback_thread(SceSize args, void *argp) {
     return 0;
 }
 
+static void draw_hp_bar(int hp, int max_hp) {
+    if (max_hp <= 0) max_hp = 1;
+    if (hp < 0) hp = 0;
+    int filled = (hp * 10) / max_hp;
+    if (filled > 10) filled = 10;
+    pspDebugScreenPrintf("[");
+    for (int i = 0; i < 10; i++) {
+        pspDebugScreenPrintf(i < filled ? "#" : "-");
+    }
+    pspDebugScreenPrintf("] %d/%d", hp, max_hp);
+}
+
 int main(void) {
     SceCtrlData pad;
     BattleSim sim;
