@@ -81,6 +81,7 @@ int main(void) {
     static int menu_char = 0; /* 0 = Claude, 1 = Rena */
     static int menu_sel = 0;  /* 0: Skill, 1: Inventory, 2: Tactic, 3: Cancel */
     static int lead_idx = 0;
+        static int potion_count = 3;
     static int pending_skill = 0;
     static int pending_potion = 0;
 
@@ -158,9 +159,18 @@ int main(void) {
         }
         if (!menu_open && pending_potion) {
             pending_potion = 0;
-            sim_use_item(&sim, menu_char, 2);
-            snprintf(action_msg, sizeof(action_msg), "POTION (%s)!",
-                     menu_char == 0 ? "Claude" : "Rena");
+            if (potion_count > 0) {
+                potion_count--;
+                sim_use_item(&sim, menu_char, 2);
+                sim.roster[0].hp += 30;
+                if (sim.roster[0].hp > sim.roster[0].max_hp) {
+                    sim.roster[0].hp = sim.roster[0].max_hp;
+                }
+                snprintf(action_msg, sizeof(action_msg), "POTION (%s)! sisa:%d",
+                         menu_char == 0 ? "Claude" : "Rena", potion_count);
+            } else {
+                snprintf(action_msg, sizeof(action_msg), "POTION HABIS!");
+            }
             action_msg_timer = 2.0f;
         }
         if (dodge_timer > 0.0f) {
