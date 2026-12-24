@@ -283,9 +283,6 @@ int main(void) {
         } else if (dodge_cd > 0.0f) {
             pspDebugScreenPrintf("Dodge CD: %.1fs\n", dodge_cd);
         }
-        if (action_msg_timer > 0.0f && action_msg[0] != '\0') {
-            pspDebugScreenPrintf("Action: %s\n", action_msg);
-        }
         if (burning_count > 0) {
             pspDebugScreenPrintf("BURN active on %d enemy\n", burning_count);
         }
