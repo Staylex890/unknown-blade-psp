@@ -82,10 +82,6 @@ static void init_gu_2d(void) {
         if (claude_x > 300.0f) claude_x = 300.0f;
         if (pad.Buttons & PSP_CTRL_TRIANGLE) { lux_timer = 24; lux_x = claude_x + 76.0f; }
         if (lux_timer > 0) { lux_x += 7.0f; lux_timer--; }
-        draw_arena_and_claude(claude_frame, claude_x, claude_y, facing_left, lux_timer > 0, lux_x);
-        pspDebugScreenSetXY(0, 0);
-        sceDisplayWaitVblankStart();
-    sceGuDisplay(GU_TRUE);
 }
 
 static void draw_arena_and_claude(int frame_idx, float claude_x, float claude_y, int facing_left, int lux_active, float lux_x) {
@@ -427,7 +423,9 @@ int main(void) {
             pspDebugScreenPrintf("\n>>> WAVE CLEAR! Tekan [START] Next Wave <<<\n");
         }
 
-        sceDisplayWaitVblankStart();
+                draw_arena_and_claude(claude_frame, claude_x, claude_y, facing_left, lux_timer > 0, lux_x);
+        pspDebugScreenSetXY(0, 0);
+sceDisplayWaitVblankStart();
     }
     return 0;
 }
