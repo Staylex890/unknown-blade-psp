@@ -4,6 +4,7 @@
 #include <pspdisplay.h>
 #include "battle_sim.h"
 #include "game_meta.h"
+#include <stdio.h>
 
 PSP_MODULE_INFO(GAME_TITLE_SHORT, 0, 1, 0);
 PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER | THREAD_ATTR_VFPU);
