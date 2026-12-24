@@ -140,9 +140,16 @@ int main(void) {
             pending_skill = 0;
             if (sim.roster[0].mp >= cost) {
                 sim.roster[0].mp -= cost;
-                sim_cast_locked_element(&sim, ELEM_FIRE, cost);
-                snprintf(action_msg, sizeof(action_msg), "%s SKILL! (-%d MP)",
-                         lead_idx == 0 ? "Claude" : "Rena", cost);
+                if (lead_idx == 0) {
+                    sim_cast_locked_element(&sim, ELEM_FIRE, cost);
+                    snprintf(action_msg, sizeof(action_msg), "LUX CRESCENT! (-%d MP)", cost);
+                } else {
+                    sim.roster[0].hp += 25;
+                    if (sim.roster[0].hp > sim.roster[0].max_hp) {
+                        sim.roster[0].hp = sim.roster[0].max_hp;
+                    }
+                    snprintf(action_msg, sizeof(action_msg), "SOVEREIGN GRACE! +HP (-%d MP)", cost);
+                }
             } else {
                 snprintf(action_msg, sizeof(action_msg), "MP KURANG! (%d/%d)",
                          sim.roster[0].mp, cost);
