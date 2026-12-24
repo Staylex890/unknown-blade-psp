@@ -175,6 +175,13 @@ int main(void) {
             sim.locked_enemy_id >= 0 ? sim.enemies[sim.locked_enemy_id].max_hp : 0);
         pspDebugScreenPrintf("\n[SELECT] Pause  [/\\] Lock/Next  [[]] Attack\n");
         pspDebugScreenPrintf("[X] Dodge  [O] Skill  [L] Potion  [R] Swap\n");
+        if (sim.locked_enemy_id >= 0 && sim.locked_enemy_id < ENEMY_MAX && sim.enemies[sim.locked_enemy_id].active) {
+            pspDebugScreenPrintf("Target HP: ");
+            draw_hp_bar(sim.enemies[sim.locked_enemy_id].hp, sim.enemies[sim.locked_enemy_id].max_hp);
+            pspDebugScreenPrintf("\n");
+        } else {
+            pspDebugScreenPrintf("Target HP: [----------] 0/0\n");
+        }
         if (dodge_timer > 0.0f) {
             pspDebugScreenPrintf("Status: DODGE! (i-frame)\n");
         } else if (dodge_cd > 0.0f) {
