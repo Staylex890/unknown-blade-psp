@@ -30,6 +30,9 @@ int main(void) {
     int wave_cleared = 0;
     float dodge_timer = 0.0f;
     float dodge_cd = 0.0f;
+    float action_msg_timer = 0.0f;
+    char action_msg[32] = "";
+    float mp_regen_acc = 0.0f;
 
     int thid = sceKernelCreateThread("cb", callback_thread, 0x11, 0xFA0, 0, 0);
     if (thid >= 0) sceKernelStartThread(thid, 0, 0);
@@ -79,6 +82,24 @@ int main(void) {
         if (dodge_cd > 0.0f) {
             dodge_cd -= 1.0f / 60.0f;
             if (dodge_cd < 0.0f) dodge_cd = 0.0f;
+        }
+        if (action_msg_timer > 0.0f) {
+            action_msg_timer -= 1.0f / 60.0f;
+            if (action_msg_timer < 0.0f) action_msg_timer = 0.0f;
+        }
+        if (!wave_cleared && sim.roster[0].mp < 60) {
+            mp_regen_acc += 1.0f / 60.0f;
+            if (mp_regen_acc >= 1.5f) {
+                mp_regen_acc = 0.0f;
+                sim.roster[0].mp += 2;
+                if (sim.roster[0].mp > 60) sim.roster[0].mp = 60;
+            }
+        }
+        int burning_count = 0;
+        for (int i = 0; i < ENEMY_MAX; i++) {
+            if (sim.enemies[i].active && sim.enemies[i].hp > 0 && sim.enemies[i].burn_timer > 0.0f) {
+                burning_count++;
+            }
         }
 
         int alive_enemies = 0;
@@ -146,6 +167,12 @@ int main(void) {
             pspDebugScreenPrintf("Status: DODGE! (i-frame)\n");
         } else if (dodge_cd > 0.0f) {
             pspDebugScreenPrintf("Dodge CD: %.1fs\n", dodge_cd);
+        }
+        if (action_msg_timer > 0.0f && action_msg[0] != '\0') {
+            pspDebugScreenPrintf("Action: %s\n", action_msg);
+        }
+        if (burning_count > 0) {
+            pspDebugScreenPrintf("BURN active on %d enemy\n", burning_count);
         }
         if (wave_cleared) {
             pspDebugScreenPrintf("\n>>> WAVE CLEAR! Tekan [START] Next Wave <<<\n");
