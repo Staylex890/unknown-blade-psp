@@ -73,6 +73,26 @@ int main(void) {
             }
         }
         wave_cleared = (alive_enemies == 0) ? 1 : 0;
+        if (!wave_cleared) {
+            int cur = sim.locked_enemy_id;
+            int need_switch = (cur < 0 || cur >= ENEMY_MAX ||
+                               !sim.enemies[cur].active || sim.enemies[cur].hp <= 0);
+            if (need_switch) {
+                int next_id = -1;
+                for (int i = 1; i <= ENEMY_MAX; i++) {
+                    int idx = (cur >= 0 ? (cur + i) : (i - 1)) % ENEMY_MAX;
+                    if (sim.enemies[idx].active && sim.enemies[idx].hp > 0) {
+                        next_id = idx;
+                        break;
+                    }
+                }
+                if (next_id >= 0) {
+                    sim.locked_enemy_id = next_id;
+                } else {
+                    sim_lock_nearest(&sim);
+                }
+            }
+        }
         if (wave_cleared) {
             sim.locked_enemy_id = -1;
         }
