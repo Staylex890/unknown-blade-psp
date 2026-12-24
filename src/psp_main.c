@@ -82,9 +82,6 @@ int main(void) {
     int lead_idx = 0;
     int pending_skill = 0;
     int pending_potion = 0;
-    float action_msg_timer = 0.0f;
-    char action_msg[48] = "";
-    float mp_regen_acc = 0.0f;
 
         if (pressed & PSP_CTRL_CROSS) {
             if (dodge_cd <= 0.0f) {
