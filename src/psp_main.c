@@ -80,8 +80,8 @@ int main(void) {
     int menu_char = 0; /* 0 = Claude, 1 = Rena */
     int menu_sel = 0;  /* 0: Skill, 1: Inventory, 2: Tactic, 3: Cancel */
     int lead_idx = 0;
-    int pending_skill = 0;
-    int pending_potion = 0;
+    int pending_skill = 0; (void)pending_skill;
+    int pending_potion = 0; (void)pending_potion;
 
         if (pressed & PSP_CTRL_CROSS) {
             if (dodge_cd <= 0.0f) {
@@ -91,7 +91,21 @@ int main(void) {
         }
         if (pressed & PSP_CTRL_CIRCLE) {
             if (!menu_open) {
-                menu_open = 1;
+
+            if (pending_skill) {
+                pending_skill = 0;
+                sim_cast_locked_element(&sim, ELEM_FIRE, 15);
+                snprintf(action_msg, sizeof(action_msg), "SKILL FIRE (%s)!",
+                         menu_char == 0 ? "Claude" : "Rena");
+                action_msg_timer = 1.8f;
+            }
+            if (pending_potion) {
+                pending_potion = 0;
+                sim_use_item(&sim, menu_char, 2);
+                snprintf(action_msg, sizeof(action_msg), "POTION (%s)!",
+                         menu_char == 0 ? "Claude" : "Rena");
+                action_msg_timer = 1.8f;
+            }                menu_open = 1;
                 menu_sel = 0;
                 snprintf(action_msg, sizeof(action_msg), "PAUSE MENU");
                 action_msg_timer = 1.5f;
