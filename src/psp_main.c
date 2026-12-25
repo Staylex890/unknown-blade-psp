@@ -128,6 +128,8 @@ static void draw_arena_and_claude(int frame_idx, float claude_x, float claude_y,
     sceGuSwapBuffers();
 }
 
+}
+
 int main(void) {
     SceCtrlData pad;
     BattleSim sim;
