@@ -159,6 +159,7 @@ int main(void) {
     pspDebugScreenInit();
     init_gu_2d();
     int anim_tick = 0;
+    (void)anim_tick;
     int claude_frame = 0;
     float claude_x = 84.0f;
     float claude_y = 104.0f;
