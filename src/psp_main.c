@@ -71,19 +71,6 @@ static void init_gu_2d(void) {
     sceGuTexFilter(GU_NEAREST, GU_NEAREST);
     sceGuFinish();
     sceGuSync(0, 0);
-            anim_tick++;
-        if (anim_tick >= 8) {
-            anim_tick = 0;
-            claude_frame = (claude_frame + 1) % CLAUDE_FRAME_COUNT;
-        }
-        if (pad.Buttons & PSP_CTRL_LEFT)  { claude_x -= 2.0f; facing_left = 1; }
-        if (pad.Buttons & PSP_CTRL_RIGHT) { claude_x += 2.0f; facing_left = 0; }
-        if (claude_x < 12.0f)  claude_x = 12.0f;
-        if (claude_x > 300.0f) claude_x = 300.0f;
-        if (pad.Buttons & PSP_CTRL_TRIANGLE) { lux_timer = 24; lux_x = claude_x + 76.0f; }
-        if (lux_timer > 0) { lux_x += 7.0f; lux_timer--; }
-}
-
 static void draw_arena_and_claude(int frame_idx, float claude_x, float claude_y, int facing_left, int lux_active, float lux_x) {
     sceGuStart(GU_DIRECT, gu_list);
     sceGuClearColor(0xff141218);
@@ -222,8 +209,7 @@ int main(void) {
                 } else if (menu_sel == 2) {
                     lead_idx = menu_char;
                     sim_swap_member(&sim, 2, 3);
-                    snprintf(action_msg, sizeof(action_msg), "TACTIC LEAD: %s",
-                             lead_idx == 0 ? "[Claude]" : " Claude", lead_idx == 1 ? "[Rena]" : " Rena", lead_idx == 0 ? "Claude" : "Rena", menu_open ? "PAUSED" : "LIVE");
+                    snprintf(action_msg, sizeof(action_msg), "TACTIC LEAD: %s (%s)", lead_idx == 0 ? "[Claude]" : " Claude", lead_idx == 1 ? "[Rena]" : " Rena");
                     action_msg_timer = 1.8f;
                     menu_open = 0;
                 } else {
