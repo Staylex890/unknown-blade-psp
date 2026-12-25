@@ -71,7 +71,9 @@ static void init_gu_2d(void) {
     sceGuTexFilter(GU_NEAREST, GU_NEAREST);
     sceGuFinish();
     sceGuSync(0, 0);
-__attribute__((unused)) static void draw_arena_and_claude(int frame_idx, float claude_x, float claude_y, int facing_left, int lux_active, float lux_x) {
+}
+
+static void draw_arena_and_claude(int frame_idx, float claude_x, float claude_y, int facing_left, int lux_active, float lux_x) {
     sceGuStart(GU_DIRECT, gu_list);
     sceGuClearColor(0xff141218);
     sceGuClear(GU_COLOR_BUFFER_BIT);
