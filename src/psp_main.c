@@ -394,7 +394,8 @@ int main(void) {
             int r_max = sim.roster[1].max_hp > 0 ? sim.roster[1].max_hp : 100;
             int c_bars = (c_hp * 8) / c_max;
             int r_bars = (r_hp * 8) / r_max;
-            if (c_bars < 0) c_bars = 0; if (c_bars > 8) c_bars = 8;
+            if (c_bars < 0) c_bars = 0;
+        if (c_bars > 8) c_bars = 8;
             if (r_bars < 0) r_bars = 0;
             char c_bar[9], r_bar[9];
             for (int i = 0; i < 8; i++) {
