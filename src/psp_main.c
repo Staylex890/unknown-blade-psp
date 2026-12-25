@@ -182,7 +182,7 @@ int main(void) {
         }
         if (pressed & PSP_CTRL_SQUARE)   sim_basic_slash(&sim);
     static int menu_open = 0;
-    static int menu_char = 0; /* 0 = Claude, 1 = Rena */
+    static int menu_char = 0; /* 0 = Akira, 1 = Elysia */
     static int menu_sel = 0;  /* 0: Skill, 1: Inventory, 2: Tactic, 3: Cancel */
     static int lead_idx = 0;
         static int potion_count = 3;
@@ -227,7 +227,7 @@ int main(void) {
                 menu_char = (menu_char + 1) % 2;
                 lead_idx = menu_char;
                 snprintf(action_msg, sizeof(action_msg), "SELECT: %s",
-                         menu_char == 0 ? "Claude" : "Rena");
+                         menu_char == 0 ? "Akira" : "Elysia");
                 action_msg_timer = 2.0f;
             }
             
@@ -270,7 +270,7 @@ int main(void) {
                     sim.roster[0].hp = sim.roster[0].max_hp;
                 }
                 snprintf(action_msg, sizeof(action_msg), "POTION (%s)! sisa:%d",
-                         menu_char == 0 ? "Claude" : "Rena", potion_count);
+                         menu_char == 0 ? "Akira" : "Elysia", potion_count);
             } else {
                 snprintf(action_msg, sizeof(action_msg), "POTION HABIS!");
             }
@@ -365,11 +365,11 @@ int main(void) {
         pspDebugScreenPrintf("\n[SELECT] Pause  [/\\] Lock/Next  [[]] Attack\n");
         pspDebugScreenPrintf("[X] Dodge  [O] Menu  [L/R] Char(in menu)\n");
         pspDebugScreenPrintf("Party: %s %s | Lead: %s | %s\n",
-                             lead_idx == 0 ? "[Claude]" : " Claude", lead_idx == 1 ? "[Rena]" : " Rena", lead_idx == 0 ? "Claude" : "Rena", menu_open ? "PAUSED" : "LIVE");
+                             lead_idx == 0 ? "[Claude]" : " Claude", lead_idx == 1 ? "[Rena]" : " Rena", lead_idx == 0 ? "Akira" : "Elysia", menu_open ? "PAUSED" : "LIVE");
         if (menu_open) {
             const char *opts[4] = {"Skill", "Inventory", "Tactic", "Cancel"};
             pspDebugScreenPrintf(">> MENU [%s] : %s  (L/R=Char, D-Pad=Pilih, O=OK)<<\n",
-                                 menu_char == 0 ? "Claude" : "Rena", opts[menu_sel]);
+                                 menu_char == 0 ? "Akira" : "Elysia", opts[menu_sel]);
         }
         if (action_msg_timer > 0.0f && action_msg[0] != '\0') {
             pspDebugScreenPrintf("Action: %s\n", action_msg);
