@@ -212,7 +212,7 @@ int main(void) {
                 } else if (menu_sel == 2) {
                     lead_idx = menu_char;
                     sim_swap_member(&sim, 2, 3);
-                    snprintf(action_msg, sizeof(action_msg), "TACTIC LEAD: %s (%s)", lead_idx == 0 ? "[Claude]" : " Claude", lead_idx == 1 ? "[Rena]" : " Rena");
+                    snprintf(action_msg, sizeof(action_msg), "TACTIC LEAD: %s (%s)", lead_idx == 0 ? "[Akira]" : " Akira", lead_idx == 1 ? "[Elysia]" : " Elysia");
                     action_msg_timer = 1.8f;
                     menu_open = 0;
                 } else {
@@ -366,7 +366,7 @@ int main(void) {
         pspDebugScreenPrintf("\n[SELECT] Pause  [/\\] Lock/Next  [[]] Attack\n");
         pspDebugScreenPrintf("[X] Dodge  [O] Menu  [L/R] Char(in menu)\n");
         pspDebugScreenPrintf("Party: %s %s | Lead: %s | %s\n",
-                             lead_idx == 0 ? "[Claude]" : " Claude", lead_idx == 1 ? "[Rena]" : " Rena", lead_idx == 0 ? "Akira" : "Elysia", menu_open ? "PAUSED" : "LIVE");
+                             lead_idx == 0 ? "[Akira]" : " Akira", lead_idx == 1 ? "[Elysia]" : " Elysia", lead_idx == 0 ? "Akira" : "Elysia", menu_open ? "PAUSED" : "LIVE");
         if (menu_open) {
             const char *opts[4] = {"Skill", "Inventory", "Tactic", "Cancel"};
             pspDebugScreenPrintf(">> MENU [%s] : %s  (L/R=Char, D-Pad=Pilih, O=OK)<<\n",
