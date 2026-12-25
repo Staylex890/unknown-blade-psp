@@ -130,6 +130,8 @@ static void draw_arena_and_claude(int frame_idx, float claude_x, float claude_y,
 
 }
 
+static void draw_arena_and_claude(int frame_idx, float claude_x, float claude_y, int facing_left, int lux_active, float lux_x);
+
 int main(void) {
     SceCtrlData pad;
     BattleSim sim;
