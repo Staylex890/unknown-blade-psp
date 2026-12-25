@@ -353,7 +353,7 @@ int main(void) {
         }
 
         pspDebugScreenSetXY(0, 0);
-        pspDebugScreenClear();
+        /* pspDebugScreenClear(); */
         pspDebugScreenPrintf("%s (%s)\n", GAME_TITLE, GAME_VERSION_STR);
         pspDebugScreenPrintf("Mode: %s | Blade: %s | MC MP: %d\n",
             sim.mode == BATTLE_TACTICAL_PAUSE ? "PAUSE" : "REALTIME",
@@ -393,7 +393,7 @@ int main(void) {
             }
             c_bar[8] = '\0';
             r_bar[8] = '\0';
-            pspDebugScreenPrintf("Claude HP:[%s] %d/%d  Rena HP:[%s] %d/%d\n",
+            pspDebugScreenPrintf("Akira HP:[%s] %d/%d  Elysia HP:[%s] %d/%d\n",
                                  c_bar, c_hp, c_max, r_bar, r_hp, r_max);
         }
             pspDebugScreenPrintf("Target HP: ");
