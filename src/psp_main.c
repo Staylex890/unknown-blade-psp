@@ -182,6 +182,27 @@ int main(void) {
             }
         }
         if (pressed & PSP_CTRL_SQUARE)   sim_basic_slash(&sim);
+    if (!menu_open) {
+        float speed = 2.4f;
+        if (pad.Buttons & PSP_CTRL_LEFT) {
+            claude_x -= speed;
+            facing_left = 1;
+        }
+        if (pad.Buttons & PSP_CTRL_RIGHT) {
+            claude_x += speed;
+            facing_left = 0;
+        }
+        if (pad.Lx < 90) {
+            claude_x -= speed;
+            facing_left = 1;
+        } else if (pad.Lx > 165) {
+            claude_x += speed;
+            facing_left = 0;
+        }
+        if (claude_x < 16.0f) claude_x = 16.0f;
+        if (claude_x > 360.0f) claude_x = 360.0f;
+    }
+
     static int menu_open = 0;
     static int menu_char = 0; /* 0 = Akira, 1 = Elysia */
     static int menu_sel = 0;  /* 0: Skill, 1: Inventory, 2: Tactic, 3: Cancel */
